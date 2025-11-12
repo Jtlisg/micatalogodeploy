@@ -1,0 +1,100 @@
+[
+  {
+    "id": 1,
+    "categoria": "Viniles",
+    "nombre": "Vinil Rojo",
+    "precio": 150,
+    "imagen": "https://via.placeholder.com/150?text=Vinil+Rojo"
+  },
+  {
+    "id": 2,
+    "categoria": "Viniles",
+    "nombre": "Vinil Azul",
+    "precio": 160,
+    "imagen": "https://via.placeholder.com/150?text=Vinil+Azul"
+  },
+  {
+    "id": 3,
+    "categoria": "Viniles",
+    "nombre": "Vinil Verde",
+    "precio": 170,
+    "imagen": "https://via.placeholder.com/150?text=Vinil+Verde"
+  },
+  {
+    "id": 4,
+    "categoria": "Tinta",
+    "nombre": "Tinta Negra",
+    "precio": 450,
+    "imagen": "https://via.placeholder.com/150?text=Tinta+Negra"
+  },
+  {
+    "id": 5,
+    "categoria": "Tinta",
+    "nombre": "Tinta Cyan",
+    "precio": 430,
+    "imagen": "https://via.placeholder.com/150?text=Tinta+Cyan"
+  },
+  {
+    "id": 6,
+    "categoria": "Tinta",
+    "nombre": "Tinta Magenta",
+    "precio": 440,
+    "imagen": "https://via.placeholder.com/150?text=Tinta+Magenta"
+  },
+  {
+    "id": 7,
+    "categoria": "Plotters",
+    "nombre": "Plotter X100",
+    "precio": 1200,
+    "imagen": "https://via.placeholder.com/150?text=Plotter+X100"
+  },
+  {
+    "id": 8,
+    "categoria": "Plotters",
+    "nombre": "Plotter Y200",
+    "precio": 1400,
+    "imagen": "https://via.placeholder.com/150?text=Plotter+Y200"
+  },
+  {
+    "id": 9,
+    "categoria": "Plotters",
+    "nombre": "Plotter Z300",
+    "precio": 1600,
+    "imagen": "https://via.placeholder.com/150?text=Plotter+Z300"
+  },
+  {
+    "id": 10,
+    "nombre": "JT",
+    "categoria": "plotters",
+    "precio": 123,
+    "imagen": "https://via.placeholder.com/150"
+  },
+  {
+    "id": 11,
+    "nombre": "alison",
+    "categoria": "Viniles",
+    "precio": 3333,
+    "imagen": "https://via.placeholder.com/150"
+  },
+  {
+    "id": 12,
+    "nombre": "dfsd",
+    "categoria": "dfsd",
+    "precio": 12,
+    "imagen": "s"
+  },
+  {
+    "id": 13,
+    "nombre": "dfsd",
+    "categoria": "dfsd",
+    "precio": 12,
+    "imagen": "s"
+  },
+  {
+    "id": 14,
+    "nombre": "dfds",
+    "categoria": "w",
+    "precio": 1,
+    "imagen": "https://via.placeholder.com/150"
+  }
+]

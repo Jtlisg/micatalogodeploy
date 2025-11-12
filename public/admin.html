@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin - Panel de Productos</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<!-- Navegación -->
+<nav class="navbar">
+    <div class="navbar-container">
+        <div class="navbar-logo">
+            <span class="logo-icon">⚙️</span> Panel Admin
+        </div>
+        <ul class="nav-menu">
+            <li><a href="index.html" class="nav-link">Volver al inicio</a></li>
+        </ul>
+    </div>
+</nav>
+
+<main>
+    <div class="admin-section">
+        <h1>Gestión de Productos</h1>
+        <div id="catalogo" class="catalogo"></div>
+
+        <section class="admin-form">
+            <h2>Agregar / Editar Producto</h2>
+            <form id="formProducto">
+                <input type="text" id="nombre" placeholder="Nombre producto" required>
+                <input type="text" id="categoria" placeholder="Categoría" required>
+                <input type="number" id="precio" placeholder="Precio" required>
+                <input type="text" id="imagen" placeholder="URL de imagen">
+                <button type="submit">Agregar / Actualizar</button>
+            </form>
+        </section>
+    </div>
+</main>
+
+<!-- Footer -->
+<footer>
+    <div class="footer-content">
+        <div class="footer-section">
+            <h4>Mi Catálogo</h4>
+            <p>Tu tienda de confianza para productos de calidad</p>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <p>&copy; 2025 Mi Catálogo. Todos los derechos reservados.</p>
+    </div>
+</footer>
+
+<script src="js/admin.js"></script>
+</body>
+</html>
