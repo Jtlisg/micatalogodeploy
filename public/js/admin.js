@@ -20,6 +20,15 @@ const formLogin = document.getElementById("formLogin");
 const passwordInput = document.getElementById("passwordInput");
 const loginError = document.getElementById("loginError");
 
+// Función para cerrar sesión
+function cerrarSesion() {
+    ADMIN_KEY = null;
+    loginScreen.classList.remove("oculto");
+    adminPanel.classList.add("oculto");
+    passwordInput.value = "";
+    mostrarNotificacion("Sesión cerrada", "info", 2000);
+}
+
 // Función para mostrar notificaciones con estilo
 function mostrarNotificacion(mensaje, tipo = 'exito', duracion = 3000) {
     const notif = document.createElement('div');
@@ -270,4 +279,37 @@ if (btnLimpiarFiltros) btnLimpiarFiltros.addEventListener('click', (e) => {
     if (filtroCategoria) filtroCategoria.value = 'all';
     if (busquedaAdmin) { busquedaAdmin.value = ''; }
     aplicarFiltros();
+});
+
+// Botón de cerrar sesión
+const btnCerrarSesion = document.getElementById("btnCerrarSesion");
+if (btnCerrarSesion) {
+    btnCerrarSesion.addEventListener('click', (e) => {
+        e.preventDefault();
+        cerrarSesion();
+    });
+}
+
+// Limpiar sesión al navegar hacia atrás (usar sessionStorage)
+window.addEventListener('beforeunload', () => {
+    // Si el usuario recarga o navega a otra página, limpiar la sesión
+    sessionStorage.removeItem('adminSesion');
+});
+
+// Verificar si hay sesión válida al cargar (prevenir que se mantenga)
+if (sessionStorage.getItem('adminSesion')) {
+    sessionStorage.removeItem('adminSesion');
+}
+
+// Detectar cuando vuelves a la página (navegación atrás/adelante)
+window.addEventListener('pageshow', (event) => {
+    // Si es una navegación desde el historial (no carga normal)
+    if (event.persisted) {
+        // Limpiar sesión y volver al login
+        ADMIN_KEY = null;
+        loginScreen.classList.remove("oculto");
+        adminPanel.classList.add("oculto");
+        passwordInput.value = "";
+        mostrarNotificacion("Sesión expirada. Por favor inicia sesión de nuevo", "info", 3000);
+    }
 });
