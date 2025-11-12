@@ -34,6 +34,17 @@ app.get("/productos", async (req, res) => {
     }
 });
 
+// --- API de productos (admin) - protegida ---
+app.get("/productos/admin", verificarAdmin, async (req, res) => {
+    try {
+        const data = await fs.readFile(archivo, "utf-8");
+        res.json(JSON.parse(data));
+    } catch (error) {
+        console.error("Error al leer productos:", error);
+        res.status(500).json({ error: "Error al leer productos" });
+    }
+});
+
 app.post("/productos", verificarAdmin, async (req, res) => {
     try {
         const data = await fs.readFile(archivo, "utf-8");

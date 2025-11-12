@@ -44,57 +44,8 @@
   {
     "id": 7,
     "categoria": "Plotters",
-    "nombre": "Plotter X100",
+    "nombre": "Plotter X100333333",
     "precio": 1200,
     "imagen": "https://via.placeholder.com/150?text=Plotter+X100"
-  },
-  {
-    "id": 8,
-    "categoria": "Plotters",
-    "nombre": "Plotter Y200",
-    "precio": 1400,
-    "imagen": "https://via.placeholder.com/150?text=Plotter+Y200"
-  },
-  {
-    "id": 9,
-    "categoria": "Plotters",
-    "nombre": "Plotter Z300",
-    "precio": 1600,
-    "imagen": "https://via.placeholder.com/150?text=Plotter+Z300"
-  },
-  {
-    "id": 10,
-    "nombre": "JT",
-    "categoria": "plotters",
-    "precio": 123,
-    "imagen": "https://via.placeholder.com/150"
-  },
-  {
-    "id": 11,
-    "nombre": "alison",
-    "categoria": "Viniles",
-    "precio": 3333,
-    "imagen": "https://via.placeholder.com/150"
-  },
-  {
-    "id": 12,
-    "nombre": "dfsd",
-    "categoria": "dfsd",
-    "precio": 12,
-    "imagen": "s"
-  },
-  {
-    "id": 13,
-    "nombre": "dfsd",
-    "categoria": "dfsd",
-    "precio": 12,
-    "imagen": "s"
-  },
-  {
-    "id": 14,
-    "nombre": "dfds",
-    "categoria": "w",
-    "precio": 1,
-    "imagen": "https://via.placeholder.com/150"
   }
 ]

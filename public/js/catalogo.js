@@ -4,6 +4,7 @@ const categoriasDiv = document.getElementById("categorias");
 const carritoDiv = document.getElementById("carrito");
 const filtroSelect = document.getElementById("filtroCategoria");
 const buscador = document.getElementById("buscador");
+const btnLimpiarFiltrosProducts = document.getElementById("btnLimpiarFiltrosProducts");
 
 // Obtener categoría de URL si viene desde el index
 const urlParams = new URLSearchParams(window.location.search);
@@ -38,6 +39,14 @@ function llenarCategorias() {
 // Mostrar productos filtrados por categoría
 filtroSelect.addEventListener("change", mostrarPorCategoria);
 buscador.addEventListener("input", mostrarPorCategoria);
+if (btnLimpiarFiltrosProducts) {
+    btnLimpiarFiltrosProducts.addEventListener('click', (e) => {
+        e.preventDefault();
+        if (filtroSelect) filtroSelect.value = 'Todas';
+        if (buscador) buscador.value = '';
+        mostrarPorCategoria();
+    });
+}
 
 function mostrarPorCategoria() {
     categoriasDiv.innerHTML = "";

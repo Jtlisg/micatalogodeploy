@@ -8,16 +8,78 @@ const nombreInput = document.getElementById("nombre");
 const categoriaInput = document.getElementById("categoria");
 const precioInput = document.getElementById("precio");
 const imagenInput = document.getElementById("imagen");
+const filtroCategoria = document.getElementById("filtroCategoria");
+const busquedaAdmin = document.getElementById("busquedaAdmin");
+const btnLimpiarFiltros = document.getElementById("btnLimpiarFiltros");
+const notificacionesContainer = document.getElementById("notificaciones-container");
 
-// Función para pedir la clave al usuario
-function obtenerClave() {
-    const clave = prompt("Ingresa la clave de admin:");
-    if (!clave) {
-        alert("Clave de admin requerida");
-        throw new Error("Sin clave de admin");
+// Elementos de login
+const loginScreen = document.getElementById("login-screen");
+const adminPanel = document.getElementById("admin-panel");
+const formLogin = document.getElementById("formLogin");
+const passwordInput = document.getElementById("passwordInput");
+const loginError = document.getElementById("loginError");
+
+// Función para mostrar notificaciones con estilo
+function mostrarNotificacion(mensaje, tipo = 'exito', duracion = 3000) {
+    const notif = document.createElement('div');
+    notif.className = `notificacion notificacion-${tipo}`;
+    notif.innerHTML = `
+        <div class="notificacion-contenido">
+            <span class="notificacion-icono">${tipo === 'exito' ? '✅' : tipo === 'error' ? '❌' : 'ℹ️'}</span>
+            <span class="notificacion-texto">${mensaje}</span>
+        </div>
+        <button class="notificacion-cerrar" onclick="this.parentElement.remove()">×</button>
+    `;
+    notificacionesContainer.appendChild(notif);
+    
+    // Auto-cerrar después de la duración especificada
+    if (duracion > 0) {
+        setTimeout(() => {
+            notif.classList.add('notificacion-ocultar');
+            setTimeout(() => notif.remove(), 300);
+        }, duracion);
     }
-    return clave;
 }
+
+// Validar contraseña en el login
+formLogin.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const password = passwordInput.value.trim();
+    
+    if (!password) {
+        mostrarNotificacion("Por favor ingresa la contraseña", "error", 3000);
+        return;
+    }
+    
+    // Intentar cargar productos con esta contraseña para validarla
+    try {
+        const res = await fetch("/productos/admin", {
+            headers: {
+                "x-admin-key": password
+            }
+        });
+        
+        if (!res.ok) {
+            mostrarNotificacion("Contraseña incorrecta", "error", 3000);
+            passwordInput.value = "";
+            return;
+        }
+        
+        // Contraseña correcta, guardar y mostrar panel
+        ADMIN_KEY = password;
+        loginScreen.classList.add("oculto");
+        adminPanel.classList.remove("oculto");
+        passwordInput.value = "";
+        mostrarNotificacion("Bienvenido al panel", "exito", 2000);
+        
+        // Cargar productos normalmente
+        cargarProductos();
+    } catch (err) {
+        console.error("Error al validar:", err);
+        mostrarNotificacion("Error al validar contraseña", "error", 3000);
+    }
+});
 
 // Headers con autenticación (se generan dinámicamente)
 function getAuthHeaders() {
@@ -29,22 +91,36 @@ function getAuthHeaders() {
 
 // Cargar productos
 function cargarProductos() {
-    fetch("/productos")
-    .then(res => res.json())
+    fetch("/productos/admin", {
+        headers: getAuthHeaders()
+    })
+    .then(async res => {
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+            const msg = data.error || `Error ${res.status}`;
+            mostrarNotificacion(`Error al cargar: ${msg}`, "error", 5000);
+            throw new Error(msg);
+        }
+        return data;
+    })
     .then(data => {
         productos = data;
-        mostrarProductos();
+        actualizarCategorias();
+        aplicarFiltros();
     })
     .catch(err => {
         console.error("Error al cargar productos:", err);
-        alert("Error al cargar productos");
     });
 }
 
 // Mostrar productos en cards
-function mostrarProductos() {
+function mostrarProductos(lista = productos) {
     catalogo.innerHTML = "";
-    productos.forEach(p => {
+    if (!lista || lista.length === 0) {
+        catalogo.innerHTML = '<p class="sin-resultados">No hay productos que coincidan.</p>';
+        return;
+    }
+    lista.forEach(p => {
         const div = document.createElement("div");
         div.classList.add("card", "admin-card");
         div.innerHTML = `
@@ -53,12 +129,40 @@ function mostrarProductos() {
                 <p><strong>${p.nombre}</strong></p>
                 <p>Categoría: ${p.categoria}</p>
                 <p>Precio: L.${p.precio}</p>
-                <button onclick="editarProducto(${p.id})">✏️ Editar</button>
-                <button onclick="eliminarProducto(${p.id})">❌ Eliminar</button>
+                <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                    <button onclick="editarProducto(${p.id})">✏️ Editar</button>
+                    <button onclick="eliminarProducto(${p.id})">❌ Eliminar</button>
+                </div>
             </div>
         `;
         catalogo.appendChild(div);
     });
+}
+
+// Actualiza el select de categorías en admin
+function actualizarCategorias() {
+    if (!filtroCategoria) return;
+    const cats = Array.from(new Set(productos.map(p => p.categoria))).filter(Boolean).sort();
+    // limpiar opciones excepto 'all'
+    filtroCategoria.innerHTML = '<option value="all">Todas</option>' + cats.map(c => `<option value="${c}">${c}</option>`).join('');
+}
+
+// Aplica filtros de categoría y búsqueda
+function aplicarFiltros() {
+    if (!filtroCategoria || !busquedaAdmin) {
+        mostrarProductos();
+        return;
+    }
+    const q = (busquedaAdmin.value || '').trim().toLowerCase();
+    const cat = filtroCategoria.value;
+    const resultado = productos.filter(p => {
+        const matchCat = (cat === 'all') || (p.categoria === cat);
+        if (!matchCat) return false;
+        if (!q) return true;
+        const hay = `${p.nombre} ${p.categoria} ${p.descripcion || ''} ${p.precio}`.toLowerCase();
+        return hay.includes(q);
+    });
+    mostrarProductos(resultado);
 }
 
 // Editar producto
@@ -79,11 +183,22 @@ function eliminarProducto(id) {
         method: "DELETE",
         headers: getAuthHeaders()
     })
-    .then(res => res.json())
-    .then(() => cargarProductos())
+    .then(async res => {
+        const body = await res.json().catch(() => ({}));
+        if (!res.ok) {
+            const msg = body.error || body.mensaje || `Error ${res.status}`;
+            mostrarNotificacion(`No se pudo eliminar: ${msg}`, "error", 4000);
+            throw new Error(msg);
+        }
+        return body;
+    })
+    .then(() => {
+        mostrarNotificacion("Producto eliminado exitosamente", "exito");
+        cargarProductos();
+    })
     .catch(err => {
         console.error("Error al eliminar:", err);
-        alert("Error al eliminar producto");
+        // Si ya mostramos un alert con el error del servidor, no volver a alertar genérico
     });
 }
 
@@ -103,15 +218,23 @@ formProducto.addEventListener("submit", (e) => {
             headers: getAuthHeaders(),
             body: JSON.stringify(nuevoProducto)
         })
-        .then(res => res.json())
+        .then(async res => {
+            const body = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                const msg = body.error || body.mensaje || `Error ${res.status}`;
+                mostrarNotificacion(`No se pudo actualizar: ${msg}`, "error", 4000);
+                throw new Error(msg);
+            }
+            return body;
+        })
         .then(()=>{
+            mostrarNotificacion("Producto actualizado exitosamente", "exito");
             editandoId = null;
             formProducto.reset();
             cargarProductos();
         })
         .catch(err => {
             console.error("Error al actualizar:", err);
-            alert("Error al actualizar producto");
         });
     } else {
         fetch("/productos", {
@@ -119,18 +242,32 @@ formProducto.addEventListener("submit", (e) => {
             headers: getAuthHeaders(),
             body: JSON.stringify(nuevoProducto)
         })
-        .then(res => res.json())
+        .then(async res => {
+            const body = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                const msg = body.error || body.mensaje || `Error ${res.status}`;
+                mostrarNotificacion(`No se pudo agregar: ${msg}`, "error", 4000);
+                throw new Error(msg);
+            }
+            return body;
+        })
         .then(()=>{
+            mostrarNotificacion("Producto agregado exitosamente", "exito");
             formProducto.reset();
             cargarProductos();
         })
         .catch(err => {
             console.error("Error al agregar:", err);
-            alert("Error al agregar producto");
         });
     }
 });
 
-// Inicializar - pedir clave una sola vez al cargar
-ADMIN_KEY = obtenerClave();
-cargarProductos();
+// Listeners para filtros en admin
+if (filtroCategoria) filtroCategoria.addEventListener('change', aplicarFiltros);
+if (busquedaAdmin) busquedaAdmin.addEventListener('input', aplicarFiltros);
+if (btnLimpiarFiltros) btnLimpiarFiltros.addEventListener('click', (e) => {
+    e.preventDefault();
+    if (filtroCategoria) filtroCategoria.value = 'all';
+    if (busquedaAdmin) { busquedaAdmin.value = ''; }
+    aplicarFiltros();
+});

@@ -22,6 +22,220 @@ body {
     line-height: 1.6;
 }
 
+/* ========== NOTIFICACIONES ========== */
+.notificaciones-container {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 10001;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 400px;
+    pointer-events: none;
+}
+
+/* ========== LOGIN SCREEN ========== */
+.login-screen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 10000;
+    opacity: 1;
+    transition: opacity 0.3s ease;
+}
+
+.login-screen.oculto {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.login-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+}
+
+.login-card {
+    background: white;
+    padding: 3rem 2rem;
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    max-width: 400px;
+    width: 90%;
+    text-align: center;
+}
+
+.login-logo {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+}
+
+.login-card h1 {
+    font-size: 1.8rem;
+    color: var(--dark);
+    margin-bottom: 0.5rem;
+}
+
+.login-card p {
+    color: #666;
+    margin-bottom: 1.5rem;
+    font-size: 0.95rem;
+}
+
+#formLogin {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+#passwordInput {
+    padding: 0.9rem 1.2rem;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+}
+
+#passwordInput:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.2);
+}
+
+.btn-login {
+    background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+    color: white;
+    padding: 0.9rem;
+    border: none;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.3s;
+}
+
+.btn-login:hover {
+    opacity: 0.9;
+}
+
+.login-error {
+    color: var(--danger-color);
+    font-size: 0.9rem;
+    margin-top: 0.5rem;
+    display: none;
+}
+
+.login-error.mostrar {
+    display: block;
+}
+
+.admin-panel {
+    transition: opacity 0.3s ease;
+}
+
+.admin-panel.oculto {
+    display: none;
+}
+
+/* ========== NOTIFICACIONES ========== */
+
+.notificacion {
+    background: white;
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    animation: slideIn 0.3s ease-out;
+    pointer-events: auto;
+    border-left: 5px solid;
+}
+
+.notificacion-exito {
+    border-left-color: var(--success-color);
+    background: linear-gradient(135deg, #f0fdf4 0%, #f1f5fe 100%);
+}
+
+.notificacion-error {
+    border-left-color: var(--danger-color);
+    background: linear-gradient(135deg, #fef2f2 0%, #fef3c7 100%);
+}
+
+.notificacion-info {
+    border-left-color: var(--primary-color);
+    background: linear-gradient(135deg, #f0f9ff 0%, #f3e8ff 100%);
+}
+
+.notificacion-contenido {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+}
+
+.notificacion-icono {
+    font-size: 1.2rem;
+    flex-shrink: 0;
+}
+
+.notificacion-texto {
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--dark);
+}
+
+.notificacion-cerrar {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: #999;
+    padding: 0;
+    margin-left: 12px;
+    transition: color 0.2s;
+    flex-shrink: 0;
+}
+
+.notificacion-cerrar:hover {
+    color: var(--dark);
+}
+
+.notificacion-ocultar {
+    animation: slideOut 0.3s ease-out forwards;
+}
+
+@keyframes slideIn {
+    from {
+        transform: translateX(400px);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+@keyframes slideOut {
+    from {
+        transform: translateX(0);
+        opacity: 1;
+    }
+    to {
+        transform: translateX(400px);
+        opacity: 0;
+    }
+}
+
 /* ========== NAVEGACIÓN ========== */
 .navbar {
     background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
@@ -45,12 +259,12 @@ body {
     font-size: 1.8rem;
     font-weight: 700;
     color: white;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-}
-
-.logo-icon {
+    .contactanos {
+        background-color: #f0f9ff;
+        padding: 3rem 2rem;
+        border-radius: 12px;
+        margin-bottom: 3rem;
+    }
     font-size: 2rem;
 }
 
@@ -468,20 +682,20 @@ main {
     transform: translateY(-2px);
 }
 
-/* ========== SECCIÓN UBICACIÓN ========== */
-.ubicacion {
+/* ========== SECCIÓN CONTACTOS (antes Ubicación) ========== */
+.contactanos {
     background-color: #f0f9ff;
     padding: 3rem 2rem;
     border-radius: 12px;
     margin-bottom: 3rem;
 }
 
-.ubicacion-content {
+.contactanos-content {
     display: flex;
     justify-content: center;
 }
 
-.ubicacion-info {
+.contactanos-info {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
     gap: 2rem;
@@ -823,7 +1037,7 @@ footer {
         width: 100%;
     }
 
-    .ubicacion-info {
+    .contactanos-info {
         grid-template-columns: 1fr;
         gap: 1rem;
     }
