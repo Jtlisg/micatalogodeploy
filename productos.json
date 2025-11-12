@@ -2,14 +2,14 @@
   {
     "id": 1,
     "categoria": "Viniles",
-    "nombre": "Vinil Rojo",
+    "nombre": "MOTO ROJA",
     "precio": 150,
-    "imagen": "https://via.placeholder.com/150?text=Vinil+Rojo"
+    "imagen": "/imagenes/1762987842335-aaaaaaaaaaa jeison.jpg"
   },
   {
     "id": 2,
     "categoria": "Viniles",
-    "nombre": "Vinil Azul",
+    "nombre": "logo dina",
     "precio": 160,
     "imagen": "https://via.placeholder.com/150?text=Vinil+Azul"
   },
@@ -18,7 +18,7 @@
     "categoria": "Viniles",
     "nombre": "Vinil Verde",
     "precio": 170,
-    "imagen": "https://via.placeholder.com/150?text=Vinil+Verde"
+    "imagen": "/imagenes/1762984848090-buenooooooooooooo.png"
   },
   {
     "id": 4,
@@ -47,5 +47,12 @@
     "nombre": "Plotter X100333333",
     "precio": 1200,
     "imagen": "https://via.placeholder.com/150?text=Plotter+X100"
+  },
+  {
+    "id": 8,
+    "nombre": "guitarra",
+    "categoria": "taza",
+    "precio": 32,
+    "imagen": "/imagenes/1762985381085-logo dina.png"
   }
 ]

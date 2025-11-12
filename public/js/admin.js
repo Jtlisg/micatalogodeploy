@@ -13,6 +13,14 @@ const busquedaAdmin = document.getElementById("busquedaAdmin");
 const btnLimpiarFiltros = document.getElementById("btnLimpiarFiltros");
 const notificacionesContainer = document.getElementById("notificaciones-container");
 
+// Elementos de imagen
+const imagenFile = document.getElementById("imagenFile");
+const btnSubirImagen = document.getElementById("btnSubirImagen");
+const previewImagen = document.getElementById("previewImagen");
+const imgPreview = document.getElementById("imgPreview");
+const imagenPlaceholder = document.getElementById("imagenPlaceholder");
+const estadoImagen = document.getElementById("estadoImagen");
+
 // Elementos de login
 const loginScreen = document.getElementById("login-screen");
 const adminPanel = document.getElementById("admin-panel");
@@ -28,6 +36,75 @@ function cerrarSesion() {
     passwordInput.value = "";
     mostrarNotificacion("Sesión cerrada", "info", 2000);
 }
+
+// Vista previa de imagen
+imagenFile.addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    
+    // Mostrar vista previa
+    const reader = new FileReader();
+    reader.onload = (event) => {
+        imgPreview.src = event.target.result;
+        imgPreview.style.display = "block";
+        imagenPlaceholder.style.display = "none";
+    };
+    reader.readAsDataURL(file);
+});
+
+// Subir imagen
+btnSubirImagen.addEventListener("click", async () => {
+    if (!imagenFile.files[0]) {
+        estadoImagen.textContent = "Selecciona una imagen primero";
+        estadoImagen.classList.add("error");
+        return;
+    }
+    
+    const formData = new FormData();
+    formData.append("imagen", imagenFile.files[0]);
+    
+    console.log("Intentando subir imagen:", imagenFile.files[0].name);
+    
+    try {
+        estadoImagen.textContent = "Subiendo...";
+        estadoImagen.classList.remove("error", "exito");
+        
+        const res = await fetch("/upload", {
+            method: "POST",
+            headers: { "x-admin-key": ADMIN_KEY },
+            body: formData
+        });
+        
+        console.log("Respuesta del servidor:", res.status, res.statusText);
+        
+        const data = await res.json();
+        console.log("Datos del servidor:", data);
+        
+        if (!res.ok) {
+            throw new Error(data.error || "Error al subir imagen");
+        }
+        
+        // Guardar URL en el campo oculto
+        imagenInput.value = data.url;
+        
+        estadoImagen.textContent = "✅ Imagen subida correctamente";
+        estadoImagen.classList.add("exito");
+        imagenFile.value = "";
+        
+        // Limpiar preview después de 2 segundos
+        setTimeout(() => {
+            imgPreview.style.display = "none";
+            imagenPlaceholder.style.display = "block";
+            estadoImagen.textContent = "";
+            estadoImagen.classList.remove("exito");
+        }, 2000);
+        
+    } catch (err) {
+        console.error("Error al subir imagen:", err);
+        estadoImagen.textContent = `❌ ${err.message}`;
+        estadoImagen.classList.add("error");
+    }
+});
 
 // Función para mostrar notificaciones con estilo
 function mostrarNotificacion(mensaje, tipo = 'exito', duracion = 3000) {
@@ -104,7 +181,16 @@ function cargarProductos() {
         headers: getAuthHeaders()
     })
     .then(async res => {
-        const data = await res.json().catch(() => ({}));
+        // Intentar parsear como JSON, si falla devolver objeto vacío
+        let data = {};
+        try {
+            const text = await res.text();
+            data = text ? JSON.parse(text) : {};
+        } catch (e) {
+            console.error("Error al parsear JSON:", e);
+            data = {};
+        }
+        
         if (!res.ok) {
             const msg = data.error || `Error ${res.status}`;
             mostrarNotificacion(`Error al cargar: ${msg}`, "error", 5000);
@@ -113,12 +199,14 @@ function cargarProductos() {
         return data;
     })
     .then(data => {
-        productos = data;
+        // Asegurar que data es un array
+        productos = Array.isArray(data) ? data : [];
         actualizarCategorias();
         aplicarFiltros();
     })
     .catch(err => {
         console.error("Error al cargar productos:", err);
+        mostrarNotificacion("Error al cargar productos", "error", 3000);
     });
 }
 
@@ -183,6 +271,16 @@ function editarProducto(id) {
     categoriaInput.value = p.categoria;
     precioInput.value = p.precio;
     imagenInput.value = p.imagen || "";
+    
+    // Mostrar imagen en preview
+    if (p.imagen) {
+        imgPreview.src = p.imagen;
+        imgPreview.style.display = "block";
+        imagenPlaceholder.style.display = "none";
+    } else {
+        imgPreview.style.display = "none";
+        imagenPlaceholder.style.display = "block";
+    }
 }
 
 // Eliminar producto
@@ -193,7 +291,13 @@ function eliminarProducto(id) {
         headers: getAuthHeaders()
     })
     .then(async res => {
-        const body = await res.json().catch(() => ({}));
+        let body = {};
+        try {
+            const text = await res.text();
+            body = text ? JSON.parse(text) : {};
+        } catch (e) {
+            console.error("Error al parsear JSON:", e);
+        }
         if (!res.ok) {
             const msg = body.error || body.mensaje || `Error ${res.status}`;
             mostrarNotificacion(`No se pudo eliminar: ${msg}`, "error", 4000);
@@ -228,7 +332,13 @@ formProducto.addEventListener("submit", (e) => {
             body: JSON.stringify(nuevoProducto)
         })
         .then(async res => {
-            const body = await res.json().catch(() => ({}));
+            let body = {};
+            try {
+                const text = await res.text();
+                body = text ? JSON.parse(text) : {};
+            } catch (e) {
+                console.error("Error al parsear JSON:", e);
+            }
             if (!res.ok) {
                 const msg = body.error || body.mensaje || `Error ${res.status}`;
                 mostrarNotificacion(`No se pudo actualizar: ${msg}`, "error", 4000);
@@ -252,7 +362,13 @@ formProducto.addEventListener("submit", (e) => {
             body: JSON.stringify(nuevoProducto)
         })
         .then(async res => {
-            const body = await res.json().catch(() => ({}));
+            let body = {};
+            try {
+                const text = await res.text();
+                body = text ? JSON.parse(text) : {};
+            } catch (e) {
+                console.error("Error al parsear JSON:", e);
+            }
             if (!res.ok) {
                 const msg = body.error || body.mensaje || `Error ${res.status}`;
                 mostrarNotificacion(`No se pudo agregar: ${msg}`, "error", 4000);

@@ -62,11 +62,28 @@
 
         <section class="admin-form">
             <h2>Agregar / Editar Producto</h2>
+            
+            <!-- Sección de carga de imagen -->
+            <div class="admin-imagen-section">
+                <h3>Imagen del Producto</h3>
+                <div class="admin-imagen-container">
+                    <div id="previewImagen" class="imagen-preview">
+                        <img id="imgPreview" src="" alt="Vista previa" style="display:none;">
+                        <span id="imagenPlaceholder">📸 Vista previa</span>
+                    </div>
+                    <div class="admin-imagen-controls">
+                        <input type="file" id="imagenFile" accept="image/*" placeholder="Selecciona una imagen">
+                        <button type="button" id="btnSubirImagen" class="btn-subir-imagen">📤 Subir imagen</button>
+                        <p id="estadoImagen" class="estado-imagen"></p>
+                    </div>
+                </div>
+            </div>
+            
             <form id="formProducto">
                 <input type="text" id="nombre" placeholder="Nombre producto" required>
                 <input type="text" id="categoria" placeholder="Categoría" required>
                 <input type="number" id="precio" placeholder="Precio" required>
-                <input type="text" id="imagen" placeholder="URL de imagen">
+                <input type="hidden" id="imagen" value="">
                 <button type="submit">Agregar / Actualizar</button>
             </form>
         </section>

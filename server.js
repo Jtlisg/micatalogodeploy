@@ -4,6 +4,7 @@ const fs = require("fs").promises; // Usar async/await
 const fsSync = require("fs");
 const cors = require("cors");
 const path = require("path");
+const multer = require("multer"); // Para carga de imágenes
 const app = express();
 const PORT = 3000;
 
@@ -13,6 +14,31 @@ app.use(express.static("public"));
 
 const archivo = "./productos.json";
 const ADMIN_KEY = process.env.ADMIN_KEY || "admin123"; // Cargar desde .env o por defecto
+
+// --- Configurar multer para carga de imágenes ---
+const storage = multer.diskStorage({
+    destination: (req, file, cb) => {
+        cb(null, path.join(__dirname, "public", "imagenes"));
+    },
+    filename: (req, file, cb) => {
+        // Nombre único: timestamp + nombre original
+        const nombreUnico = Date.now() + "-" + file.originalname;
+        cb(null, nombreUnico);
+    }
+});
+
+const upload = multer({ 
+    storage,
+    fileFilter: (req, file, cb) => {
+        // Solo permitir imágenes
+        if (file.mimetype.startsWith("image/")) {
+            cb(null, true);
+        } else {
+            cb(new Error("Solo se permiten imágenes"));
+        }
+    },
+    limits: { fileSize: 5 * 1024 * 1024 } // 5MB máximo
+});
 
 // --- Middleware de autenticación para admin ---
 const verificarAdmin = (req, res, next) => {
@@ -101,6 +127,24 @@ app.delete("/productos/:id", verificarAdmin, async (req, res) => {
 // --- Ruta para admin (HTML sin protección, protección en JS) ---
 app.get("/admin", (req, res) => {
     res.sendFile(path.join(__dirname, "public", "admin.html"));
+});
+
+// --- Ruta para subir imágenes ---
+app.post("/upload", verificarAdmin, upload.single("imagen"), (req, res) => {
+    try {
+        if (!req.file) {
+            return res.status(400).json({ error: "No se subió ninguna imagen" });
+        }
+        const imagenUrl = `/imagenes/${req.file.filename}`;
+        res.json({ 
+            mensaje: "Imagen subida exitosamente", 
+            url: imagenUrl,
+            filename: req.file.filename
+        });
+    } catch (error) {
+        console.error("Error al subir imagen:", error);
+        res.status(500).json({ error: "Error al subir imagen" });
+    }
 });
 
 // --- Iniciar servidor ---
